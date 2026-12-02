@@ -39,14 +39,14 @@ public sealed class ManifestTests
     }
 
     [Fact]
-    public void The_shipped_manifest_is_the_definition_plus_the_permissions_of_the_workaround()
+    public void The_shipped_manifest_is_the_one_the_definition_generates()
     {
         AppManifest generated = AppDefinitionMapper.ToManifest(new BoxedWineApp());
 
-        Assert.Equal(
-            [.. generated.Capabilities.Concat(BoxedWineApp.FeaturePermissions).Order(StringComparer.Ordinal)],
-            Shipped.Capabilities);
-        Assert.DoesNotContain(BoxedWineApp.ProgramsLaunch, generated.Capabilities);
+        // Kazo 3.6.1 (Os#642): the permission of Os-x86 comes from the definition itself.
+        Assert.Contains(BoxedWineApp.ProgramsLaunch, generated.Capabilities);
+        Assert.Equal([.. generated.Capabilities.Order(StringComparer.Ordinal)], Shipped.Capabilities);
+        Assert.Equal(generated.Dependencies, Shipped.Dependencies);
     }
 
     [Fact]

@@ -74,18 +74,11 @@ public sealed class BoxedWineApp : AppDefinition
         AppCapabilities.FileSystemPrivateRead,
         AppCapabilities.FileSystemPrivateWrite,
 
-        // Not here: ProgramsLaunch, the permission of Os-x86 that Ix86.RunProgramAsync requires
-        // (ADR 0246 of Kazo, normal). The manifest generator of Kazo 3.5.2 drops the dependencies
-        // before it checks the capabilities, so it refuses the permission of a feature in an app
-        // (KOSAPP0009, question 321). build/FeaturePermissions.targets adds FeaturePermissions to the
-        // generated manifest.json until Kazo is fixed; then it moves back here.
+        // Ix86.RunProgramAsync (ADR 0246 of Kazo: a permission declared by Os-x86, normal). Since
+        // Kazo 3.6.1 (Kazo-ca/Os#642, question 321 A) the generator accepts it from an app that
+        // declares Os-x86 as a dependency.
+        ProgramsLaunch,
     ];
-
-    /// <summary>
-    /// The permissions of Os-x86 BoxedWine needs, added to <c>manifest.json</c> after the generator
-    /// (<c>build/FeaturePermissions.targets</c>, question 321) and checked by the tests.
-    /// </summary>
-    public static IReadOnlyList<string> FeaturePermissions { get; } = [ProgramsLaunch];
 
     /// <inheritdoc />
     /// <remarks>
