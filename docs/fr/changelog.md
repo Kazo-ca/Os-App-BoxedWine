@@ -4,6 +4,10 @@
 
 ## Non publié
 
+- Kazo OS 3.6.1 (Kazo-ca/Os#642, question 321 A) : la permission `x86.programs.launch` est déclarée
+  par `BoxedWineApp` et le contournement `build/FeaturePermissions.targets` est retiré ; BoxedWine,
+  à dépendance obligatoire vers `ca.kazo.x86`, se lance dans Kazo. Le sous-module d'Os-x86 peut
+  épingler une version mineure plus ancienne de Kazo (question 326).
 - BoxedWine minimal (chantier 13 du jalon 0) : app Kazo `ca.kazo.boxedwine` 0.1.0 sur Kazo 3.5.2,
   dépendance obligatoire à la Feature `ca.kazo.x86` (ADR 0248), associations `.exe`, `.com`, `.bat`,
   `.cmd` et `.msi` (actions `open` et, sauf `.com`, `execute` de l'ADR 0251), lancement par

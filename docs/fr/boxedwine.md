@@ -19,8 +19,7 @@ est vérifié et ce qui ne l'est pas.
 | App Kazo `ca.kazo.boxedwine` | `src/BoxedWine/` | fenêtre, associations, lancement, console, tutoriel |
 | `BoxedWine.Lib` (`IBwLib`, `BwLib`) | `src/BoxedWine.Lib/` | logique Wine côté client : type d'un fichier, ce qui peut tourner, lancement par `Ix86` ; ne dépend que d'`Ix86` |
 | Contrats d'Os-x86 | sous-module `external/Os-x86` | `OsX86.Interface` (`Ix86`), projet référencé tant qu'Os-x86 ne publie pas de paquet (question 320) |
-| Kazo OS 3.5.2 | sous-module `external/KazoOs` | version du SDK, profils Debug (sources) et Release (paquets) du modèle `kazoos-solution` |
-| Contournement de la permission | `build/FeaturePermissions.targets` | ajoute `x86.programs.launch` au `manifest.json` généré (question 321) |
+| Kazo OS 3.6.1 | sous-module `external/KazoOs` | version du SDK, profils Debug (sources) et Release (paquets) du modèle `kazoos-solution` |
 
 ### Le manifeste
 
@@ -38,7 +37,7 @@ est vérifié et ce qui ne l'est pas.
   | `.com` | `application/x-dosexec` | `open` |
 
   `open` sert au double-clic, à « Ouvrir avec » et à `xdg-open`. `execute` est l'action de
-  l'ADR 0251 (253 A) : un chemin tapé au shell. Kazo 3.5.2 ne la lit pas encore ; elle prendra effet
+  l'ADR 0251 (253 A) : un chemin tapé au shell. Kazo 3.6.1 ne la lit pas encore ; elle prendra effet
   avec la route du shell. Un programme DOS pur tapé au shell va à la commande `x86`, d'où `.com` sans
   `execute` ; au double-clic, il vient à BoxedWine.
 - **Permissions** : `filesystem.user-home.read` (lire le programme), `dialogs.file-open` (« Ouvrir un
@@ -100,70 +99,56 @@ bibliothèque viendront au jalon 1, quand `Ix86` aura « exécuter dans le préf
 
 ## Vérifié
 
-- `dotnet build BoxedWine.slnx -c Release -warnaserror` et `-c Debug` (Kazo depuis les sources du
-  sous-module) sans avertissement.
-- Tests `unit` (84) : classement des programmes, lancement par un `Ix86` simulé (nom, octets,
-  arguments, ni VM ni préfixe imposés, taille de la console bornée), refus avant tout démarrage,
-  Os-x86 absent, console (UTF-8 coupé, retour chariot, séquences de Wine, titre sans fin, balisage
-  gardé en texte, bornes), session (sortie, code de sortie, console libérée à la fin du programme,
-  ligne et Ctrl+C, fenêtre fermée pendant le démarrage, fermeture qui arrête le programme, VM perdue,
-  chaque échec d'Os-x86), lecture bornée du fichier, fenêtre (tutoriel avant le programme, programme
-  choisi pendant le tutoriel, second programme qui ferme le premier, textes), **manifeste livré relu
-  par le catalogue et le résolveur d'associations réels de Kazo 3.5.2** : les cinq extensions vont à
-  BoxedWine, seul candidat, Os-x86 n'en déclare aucune, BoxedWine écarté sans Os-x86. Couverture des
-  lignes : 81,6 % (BoxedWine.Lib 100 %).
-- **Essai de bout en bout dans un vrai Kazo 3.5.2** (hôte de développement en Release avec la Feature
-  Os-x86 de `j0/base` et BoxedWine, pack Wine 0.1.0 du chantier 10 servi en local, Chrome, session
-  invitée, Kazo en français), avec la dépendance déclarée facultative **le temps de l'essai** (voir le
-  second défaut de Kazo plus bas) :
-  - `setup.exe` (le `osx86-hello.exe` d'Os-x86) déposé dans `/home/guest` ; **double-clic** dans
-    l'Explorateur de fichiers → BoxedWine s'ouvre, tutoriel d'abord (trois pages), puis
-    `GetServiceAsync<Ix86>()` rend Os-x86, la détection donne un programme console, Os-x86 crée la VM
-    `windows`, télécharge le pack, démarre Wine : la fenêtre affiche
-    `osx86-hello windows=C:\windows user=osx86-default args=0` et « setup.exe s'est terminé avec le
-    code 7 » (environ 70 s, téléchargement compris) ;
-  - `xdg-open /home/guest/setup.exe` au Terminal → BoxedWine par l'association ;
-    `xdg-mime query filetype setup.exe` → `application/vnd.microsoft.portable-executable` ;
-  - `boxedwine /home/guest/setup.exe --read` → seconde fenêtre (une par lancement), sans tutoriel (le
-    réglage par usager est écrit), arguments transmis, une ligne tapée arrive au programme
-    (`osx86-hello read bonjour Kazo`, code 0) ; le Terminal attend la fermeture de la fenêtre et rend 0 ;
+- `dotnet build BoxedWine.slnx -c Release -warnaserror` et `-c Debug` (Kazo 3.6.1 depuis les sources
+  du sous-module) sans avertissement ; le générateur de Kazo 3.6.1 accepte `x86.programs.launch`
+  déclarée par `BoxedWineApp` (plus de contournement).
+- Tests `unit` (84) : classement des programmes, lancement par un `Ix86` simulé, refus avant tout
+  démarrage, Os-x86 absent, console (UTF-8 coupé, retour chariot, séquences de Wine, titre sans fin,
+  balisage gardé en texte, bornes), session (sortie, code de sortie, console libérée à la fin du
+  programme, ligne et Ctrl+C, fenêtre fermée pendant le démarrage, VM perdue, échecs d'Os-x86),
+  lecture bornée du fichier, fenêtre (tutoriel avant le programme, second programme qui ferme le
+  premier, textes), **manifeste livré relu par le catalogue et le résolveur d'associations réels de
+  Kazo 3.6.1** (les cinq extensions vont à BoxedWine, seul candidat ; BoxedWine écarté sans Os-x86).
+  Couverture des lignes : 81,6 % (BoxedWine.Lib 100 %).
+- **Essai de bout en bout dans Kazo 3.6.1** (hôte de développement Release avec la Feature Os-x86 de
+  `j0/base`, Chrome, session invitée neuve, Kazo en français), **dépendance obligatoire**, pack Wine
+  0.1.0 reconstruit depuis le `j0/base` d'Os-x86 avec l'agent du protocole 3 :
+  - BoxedWine se lance depuis le menu (Kazo 3.5.2 le refusait : « Required dependency 'ca.kazo.x86'
+    is missing ») ; tutoriel au premier lancement ;
+  - double-clic sur `setup.exe` (`osx86-hello.exe` reconstruit) dans l'Explorateur → BoxedWine,
+    tutoriel, puis Os-x86 crée la VM `windows`, télécharge le pack, démarre Wine : la fenêtre affiche
+    `osx86-hello windows=C:\windows user=osx86-default args=0`, code 7 (environ 70 s, téléchargement
+    compris) ;
+  - `boxedwine /home/guest/setup.exe --wait` au Terminal → « osx86-hello waiting », puis **le bouton
+    Ctrl+C arrête le programme, code 58** (`STATUS_CONTROL_C_EXIT`, comme `x86 run`) ; la fenêtre
+    fermée, le Terminal rend 0 ;
   - `./setup.exe` → « Permission refusée », 126 (route du shell absente, voir plus bas) ;
-  - toutes les fenêtres BoxedWine fermées, `x86 vm list` montre la VM `windows` arrêtée.
-
-  Cet essai a trouvé deux défauts, corrigés dans la PR : la console d'un programme terminé restait
-  ouverte tant que la fenêtre l'était, et gardait la VM en marche ; les textes français tutoyaient
-  alors que Kazo vouvoie.
+  - toutes les fenêtres fermées, `x86 vm list` montre la VM `windows` arrêtée.
+- Essai précédent (Kazo 3.5.2, pack du chantier 10, dépendance rendue facultative le temps de
+  l'essai) : `xdg-open` au Terminal ouvre BoxedWine, `xdg-mime query filetype` rend
+  `application/vnd.microsoft.portable-executable`, les arguments passent et une ligne tapée arrive
+  au programme (la première ligne après « reading » s'est perdue, limite connue d'Os-x86).
 
 ## Pas vérifié, et limites
 
-- **Deux défauts de Kazo empêchent BoxedWine de fonctionner tel quel** (question 321), présents dans
-  3.5.2, 3.6.0-preview.1, `main` et `feature/base` :
-  1. le générateur de manifeste retire les dépendances avant de vérifier les permissions
-     (`AppDefinitionInspector.cs`, `CheckEntryPointKinds`) et refuse la permission d'une Feature dans
-     une app (KOSAPP0009) ; contournement dans ce dépôt : `build/FeaturePermissions.targets` ajoute
-     `x86.programs.launch` au `manifest.json` ;
-  2. au lancement, le registre paresseux construit son catalogue de découverte avec le manifeste seul
-     (`BuildKnownLazyAppDescriptorRegistry.cs`, `DiscoveryManifestsOf`) : une app qui dépend
-     **obligatoirement** d'une Feature est refusée (« Required dependency 'ca.kazo.x86' is missing »),
-     au double-clic comme au menu, qu'elle soit intégrée à l'hôte ou installée par paquet (même
-     registre). Pas de contournement dans ce dépôt : la dépendance reste obligatoire (ADR 0248) ;
-     l'essai ci-dessus l'a rendue facultative localement.
-- **La route du shell** : `./setup.exe` tapé au Terminal n'arrive pas encore à BoxedWine. Kazo 3.5.2
+- **La route du shell** : `./setup.exe` tapé au Terminal n'arrive pas encore à BoxedWine. Kazo 3.6.1
   ne publie pas le code de l'ADR 0251 : le shell refuse le fichier (« Permission refusée », 126, ou
   « cannot execute binary file » avec le bit d'exécution). BoxedWine déclare déjà l'action `execute` ;
   la démonstration « `./setup.exe` au terminal arrive dans BoxedWine » attend cette version de Kazo.
   En attendant : `xdg-open ./setup.exe` au Terminal, ou le double-clic.
+- **Os-x86 épingle encore Kazo 3.5.2** (sous-module `external/Os-x86`, question 326) : la CI accepte
+  une version mineure plus ancienne et l'annonce par un avertissement ; dans l'essai, la Feature
+  construite sur 3.5.2 a tourné dans Kazo 3.6.1.
+- **Pack Wine de l'essai** : reconstruit depuis l'étape `slim` (agent, init et `prefix-admin` à jour),
+  sur les images Docker et le noyau d'une construction précédente. La recette linux-base d'Os-x86 ne
+  se reconstruit plus de zéro : elle épingle `linux-virt 6.18.64-r0` et `busybox 1.37.0-r31`, qu'Alpine
+  ne sert plus (6.18.66, r32 ; question 328).
 - **`boxedwine setup.exe`** (163 A) : le Terminal attend la fermeture de la fenêtre, mais la console
   est dans la fenêtre, pas dans le Terminal (question 325) ; le code rendu au shell est celui de la
   fenêtre (0, 1 ou 130), pas celui du programme (limite de l'ADR 0251 §2, 110).
-- **Ctrl+C** : dans l'essai, le bouton (l'octet 0x03, comme `x86 run`) n'a pas arrêté
-  `osx86-hello --wait` en deux essais ; fermer la fenêtre l'a arrêté. Le pack essayé porte un agent
-  plus ancien (protocole 2) que `j0/base` ; à refaire avec un pack à jour et à comparer avec `x86 run`.
-- **Première ligne tapée perdue** : la première ligne envoyée juste après « reading » s'est perdue,
-  la seconde est arrivée ; limite connue de la console de Wine en mode ligne (Os-x86, chantier 10).
 - **Console en mode ligne** : pas d'émulateur VT (question 322) ; les programmes plein écran ne
   s'affichent pas correctement.
 - **Seuls les programmes console tournent** au jalon 0 (`Ix86.RunProgramAsync`) ; le reste est
   refusé avec son message.
 - Firefox, Safari et le mobile ne sont pas essayés ; l'hôte de développement de l'essai n'est pas
-  dans le dépôt (il ne marche qu'avec la dépendance facultative tant que Kazo n'est pas corrigé).
+  dans le dépôt (question 327).

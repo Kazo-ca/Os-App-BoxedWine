@@ -34,5 +34,4 @@ sources; Release uses the packages from nuget.org.
 | `src/BoxedWine/` | the Kazo app `ca.kazo.boxedwine` |
 | `src/BoxedWine.Lib/` | `BoxedWine.Lib`: `IBwLib` and its implementation on `Ix86` |
 | `tests/BoxedWine.Tests/` | unit tests (`Category=unit`) |
-| `build/` | build integration (temporary workaround of question 321) |
 | `docs/fr`, `docs/en` | documentation, features, changelog |
