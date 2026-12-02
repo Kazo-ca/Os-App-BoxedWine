@@ -54,3 +54,7 @@ jobs:
           dotnet test BoxedWine.slnx -c Release --no-build --filter "Category=unit"
           -p:CollectCoverage=true "-p:Include=[BoxedWine]*%2c[BoxedWine.Lib]*"
           -p:Threshold=80 -p:ThresholdType=line -p:ThresholdStat=total
+
+      # Not in the solution (question 327 A): built here so that it keeps building, without images.
+      - name: Build the development host (Release, no images)
+        run: dotnet build src/BoxedWine.Os -c Release -warnaserror -p:BoxedWineDevImages=false

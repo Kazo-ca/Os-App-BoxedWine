@@ -148,5 +148,6 @@ bibliothèque viendront au jalon 1, quand `Ix86` aura « exécuter dans le préf
   s'affichent pas correctement.
 - **Seuls les programmes console tournent** au jalon 0 (`Ix86.RunProgramAsync`) ; le reste est
   refusé avec son message.
-- Firefox, Safari et le mobile ne sont pas essayés ; l'hôte de développement de l'essai n'est pas
-  dans le dépôt (question 327).
+- Firefox, Safari et le mobile ne sont pas essayés ; l'hôte de l'essai est `src/BoxedWine.Os`
+  ([Essayer BoxedWine](essayer.md)) ; l'essai automatisé viendra plus tard (issue
+  [#4](https://github.com/Kazo-ca/Os-App-BoxedWine/issues/4)).

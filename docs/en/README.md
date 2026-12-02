@@ -3,6 +3,7 @@
 # BoxedWine documentation
 
 - [BoxedWine in milestone 0](boxedwine.md): what the app does, `IBwLib`, what is verified, the limits.
+- [Try BoxedWine](try.md): the development host, the images of Os-x86, a program launched.
 - [Features](features.md): the state of each feature.
 - [Changelog](changelog.md).
 
