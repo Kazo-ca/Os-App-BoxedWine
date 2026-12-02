@@ -35,5 +35,4 @@ depuis les sources du sous-module ; Release prend les paquets de nuget.org.
 | `src/BoxedWine/` | l'app Kazo `ca.kazo.boxedwine` |
 | `src/BoxedWine.Lib/` | `BoxedWine.Lib` : `IBwLib` et son implémentation sur `Ix86` |
 | `tests/BoxedWine.Tests/` | tests unitaires (`Category=unit`) |
-| `build/` | intégration au build (contournement temporaire de la question 321) |
 | `docs/fr`, `docs/en` | documentation, fonctionnalités, journal des changements |

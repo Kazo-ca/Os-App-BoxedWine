@@ -33,7 +33,7 @@ jobs:
       - name: Check the Kazo OS submodule
         run: bash .github/scripts/check-kazoos-submodule.sh
 
-      - name: Check that Os-x86 pins the same Kazo OS
+      - name: Check the Os-x86 submodule and its Kazo OS version
         run: bash .github/scripts/check-os-x86-submodule.sh
 
       - name: Build (Release, packages)

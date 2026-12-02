@@ -29,7 +29,4 @@
     <ProjectReference Include="..\BoxedWine.Lib\BoxedWine.Lib.csproj" />
   </ItemGroup>
 
-  <!-- Temporary (question 321): the permission of Os-x86 added to manifest.json after the generator. -->
-  <Import Project="$(MSBuildThisFileDirectory)../../build/FeaturePermissions.targets" />
-
 </Project>
