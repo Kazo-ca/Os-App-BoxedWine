@@ -145,5 +145,6 @@ with milestone 1, when `Ix86` has "run in the prefix".
 - **Line-mode console**: no VT emulator (question 322); full-screen programs do not show correctly.
 - **Only console programs run** in milestone 0 (`Ix86.RunProgramAsync`); the rest is refused with its
   message.
-- Firefox, Safari and mobile are not tried; the dev host of the run is not in the repository
-  (question 327).
+- Firefox, Safari and mobile are not tried; the host of the run is `src/BoxedWine.Os`
+  ([Try BoxedWine](try.md)); the automated run comes later (issue
+  [#4](https://github.com/Kazo-ca/Os-App-BoxedWine/issues/4)).

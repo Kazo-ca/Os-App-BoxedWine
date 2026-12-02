@@ -1,0 +1,104 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+
+  <!--
+    The development host of BoxedWine (question 327 A): Kazo OS with the Os-x86 Feature (from the
+    submodule external/Os-x86) and BoxedWine, and the images of Os-x86 built locally. Not in the
+    solution, and Release only: in Debug, BoxedWine and Os-x86 would each build Kazo OS from the
+    sources of their own submodule, two copies of the same projects in one host. How to run it:
+    docs/fr/essayer.md (docs/en/try.md).
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+    <IsPackable>false</IsPackable>
+    <!--
+      ADR 0106, ADR 0113 of Kazo: Release publish trims the framework and the other trimmable
+      libraries; the Kazo OS packages and every app are kept whole (roots added by Kazo.Os.App.Build).
+    -->
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>partial</TrimMode>
+    <!--
+      Kazo OS host (ADR 0047, ADR 0098 §2 of Kazo): the build aggregates the manifests of every app
+      below into this assembly, read back by HostAppCatalog.Load, and lazy-loads their assemblies.
+    -->
+    <KazoOsAppHost>true</KazoOsAppHost>
+  </PropertyGroup>
+
+  <Target Name="_BoxedWineDevHostReleaseOnly"
+          BeforeTargets="_GenerateRestoreProjectSpec;CollectPackageReferences;PrepareForBuild"
+          Condition="'$(KazoOsUseSource)' == 'true'">
+    <Error Text="The BoxedWine development host builds with the Kazo OS packages only: run it with -c Release (dotnet run -c Release --project src/BoxedWine.Os)." />
+  </Target>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.14" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.14" PrivateAssets="all" />
+    <PackageReference Include="Kazo.Os.App.Build" Version="$(KazoOsVersion)" PrivateAssets="all" />
+    <PackageReference Include="Kazo.Os.Ecosystem.Host" Version="$(KazoOsVersion)" />
+  </ItemGroup>
+
+  <!--
+    The local origin of the images (as in the development host of Os-x86). Every pack the recipes of
+    Os-x86 build in <root>/images/build/<image>/pack/ (never committed) is served at the same path,
+    images/build/<image>/pack/ (manifest.json and chunks only, never published), and its expected
+    manifest hash (the pack's manifest.sha256) is recorded as assembly metadata
+    BoxedWine.DevPack = "<image>|<sha256>"; DevImages.cs turns them into the image catalog.
+    <root> is the submodule external/Os-x86 unless BoxedWineDevPacksRoot names another folder that
+    holds images/build/. BoxedWineDevImages=false leaves them out.
+  -->
+  <PropertyGroup>
+    <BoxedWineDevPacksRoot Condition="'$(BoxedWineDevPacksRoot)' == ''">$(MSBuildThisFileDirectory)..\..\external\Os-x86\</BoxedWineDevPacksRoot>
+    <_BoxedWineDevPacksRoot>$([MSBuild]::NormalizeDirectory('$(BoxedWineDevPacksRoot)'))</_BoxedWineDevPacksRoot>
+    <_BoxedWineDevPacks>$(_BoxedWineDevPacksRoot)images\build\</_BoxedWineDevPacks>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(BoxedWineDevImages)' != 'false'">
+    <_BoxedWineDevPackFile Include="$(_BoxedWineDevPacks)**\pack\manifest.json;$(_BoxedWineDevPacks)**\pack\chunk-*.bin"
+                           RelativePath="images/build/%(RecursiveDir)%(Filename)%(Extension)" />
+    <_BoxedWineDevPackHash Include="$(_BoxedWineDevPacks)**\pack\manifest.sha256" />
+  </ItemGroup>
+  <!--
+    Static web assets whose content root is the packs' root: a linked Content item would be served
+    from the project's wwwroot, where the file is not. Build only: never published.
+  -->
+  <Target Name="_BoxedWineDevPackAssets" AfterTargets="ResolveProjectStaticWebAssets" Condition="'@(_BoxedWineDevPackFile)' != ''">
+    <DefineStaticWebAssets CandidateAssets="@(_BoxedWineDevPackFile)"
+                           RelativePathPattern="**"
+                           SourceType="Discovered"
+                           SourceId="$(PackageId)"
+                           AssetKind="Build"
+                           ContentRoot="$(_BoxedWineDevPacksRoot)"
+                           BasePath="/">
+      <Output TaskParameter="Assets" ItemName="_BoxedWineDevPackAsset" />
+    </DefineStaticWebAssets>
+    <DefineStaticWebAssetEndpoints CandidateAssets="@(_BoxedWineDevPackAsset)" ContentTypeMappings="@(StaticWebAssetContentTypeMapping)">
+      <Output TaskParameter="Endpoints" ItemName="StaticWebAssetEndpoint" />
+    </DefineStaticWebAssetEndpoints>
+    <ItemGroup>
+      <StaticWebAsset Include="@(_BoxedWineDevPackAsset)" />
+    </ItemGroup>
+  </Target>
+  <Target Name="_BoxedWineDevPackMetadata" BeforeTargets="GetAssemblyAttributes" Condition="'@(_BoxedWineDevPackHash)' != ''">
+    <ItemGroup>
+      <AssemblyMetadata Include="BoxedWine.DevPack" Value="$([System.String]::Copy('%(_BoxedWineDevPackHash.RecursiveDir)').Replace('\', '/').Replace('/pack/', ''))|$([System.IO.File]::ReadAllText('%(_BoxedWineDevPackHash.FullPath)').Substring(0, 64))" />
+    </ItemGroup>
+  </Target>
+
+  <ItemGroup>
+    <!-- Os-x86 (the Feature ca.kazo.x86) and BoxedWine, then the base apps of Kazo OS. -->
+    <ProjectReference Include="..\..\external\Os-x86\src\OsX86.Feature\OsX86.Feature.csproj" />
+    <ProjectReference Include="..\BoxedWine\BoxedWine.csproj" />
+    <PackageReference Include="Kazo.Os.Commands" Version="$(KazoOsVersion)" IsSystemApp="true" />
+    <PackageReference Include="Kazo.Os.Apps.Terminal" Version="$(KazoOsVersion)" IsSystemApp="true" />
+    <PackageReference Include="Kazo.Os.Apps.Settings" Version="$(KazoOsVersion)" IsSystemApp="true" />
+    <PackageReference Include="Kazo.Os.Apps.FileExplorer" Version="$(KazoOsVersion)" IsSystemApp="true" />
+    <PackageReference Include="Kazo.Os.Apps.Desktop" Version="$(KazoOsVersion)" IsSystemApp="true" />
+    <PackageReference Include="Kazo.Os.Apps.TextEditor" Version="$(KazoOsVersion)" IsSystemApp="true" />
+    <PackageReference Include="Kazo.Os.Apps.SystemMonitor" Version="$(KazoOsVersion)" IsSystemApp="true" />
+    <PackageReference Include="Kazo.Os.Apps.ErrorLogViewer" Version="$(KazoOsVersion)" IsSystemApp="true" />
+    <PackageReference Include="Kazo.Os.Apps.Store" Version="$(KazoOsVersion)" IsSystemApp="true" />
+  </ItemGroup>
+
+</Project>

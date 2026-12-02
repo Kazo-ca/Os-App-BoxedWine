@@ -4,6 +4,9 @@
 
 ## Non publié
 
+- Hôte de développement `src/BoxedWine.Os` (question 327 A) : Kazo OS 3.6.1, la Feature Os-x86 du
+  sous-module et BoxedWine, les packs d'Os-x86 construits en local ; hors de la solution, Release
+  seulement, construit par la CI sans images. Page [Essayer BoxedWine](essayer.md).
 - Kazo OS 3.6.1 (Kazo-ca/Os#642, question 321 A) : la permission `x86.programs.launch` est déclarée
   par `BoxedWineApp` et le contournement `build/FeaturePermissions.targets` est retiré ; BoxedWine,
   à dépendance obligatoire vers `ca.kazo.x86`, se lance dans Kazo. Le sous-module d'Os-x86 suit
