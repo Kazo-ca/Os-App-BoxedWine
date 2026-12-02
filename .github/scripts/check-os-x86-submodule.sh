@@ -18,9 +18,8 @@ if [[ -n "$(git -C "$submodule" status --porcelain --ignore-submodules=dirty)" ]
   exit 1
 fi
 
-# Both run in the Kazo of the host: the Kazo OS that Os-x86 is built against must not be newer than
-# this repository's, and must have the same major version (the SDK of a minor release still runs
-# the apps of an older one). Question 326: equal versions once Os-x86 moves to the same tag.
+# Both run in the Kazo of the host, so both pin the same Kazo OS (question 326 A): move them
+# together, Os-x86 first, then this repository's two submodules.
 version_of() {
   sed -n 's:.*<KazoOsVersion>\(.*\)</KazoOsVersion>.*:\1:p' "$1/wasm2/KazoOs/build/Versions.props"
 }
@@ -30,15 +29,10 @@ if [[ -z "$ours" || -z "$theirs" ]]; then
   echo "::error::Kazo OS version not found (ours '$ours', Os-x86's '$theirs'). Run: git submodule update --init --recursive"
   exit 1
 fi
-if [[ "${ours%%.*}" != "${theirs%%.*}" ]]; then
-  echo "::error::Os-x86 is built against Kazo OS $theirs, another major version than this repository's $ours."
+ours_commit="$(git -C external/KazoOs rev-parse HEAD)"
+theirs_commit="$(git -C "$submodule/external/KazoOs" rev-parse HEAD)"
+if [[ "$ours" != "$theirs" || "$ours_commit" != "$theirs_commit" ]]; then
+  echo "::error::external/KazoOs is Kazo OS $ours ($ours_commit) but Os-x86 pins $theirs ($theirs_commit): move both to the same tag."
   exit 1
 fi
-if [[ "$(printf '%s\n%s\n' "$theirs" "$ours" | sort -V | tail -n 1)" != "$ours" ]]; then
-  echo "::error::Os-x86 is built against Kazo OS $theirs, newer than this repository's $ours: move external/KazoOs to v$theirs."
-  exit 1
-fi
-if [[ "$ours" != "$theirs" ]]; then
-  echo "::warning::Os-x86 is built against Kazo OS $theirs, older than this repository's $ours (question 326)."
-fi
-echo "Os-x86 submodule: $(git -C "$submodule" rev-parse --short HEAD), clean, Kazo OS $theirs (this repository: $ours)."
+echo "Os-x86 submodule: $(git -C "$submodule" rev-parse --short HEAD), clean, same Kazo OS $ours ($ours_commit)."

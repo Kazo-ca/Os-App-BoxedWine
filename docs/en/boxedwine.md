@@ -108,7 +108,8 @@ with milestone 1, when `Ix86` has "run in the prefix".
   shipped manifest read by the real catalog and file association resolver of Kazo 3.6.1** (the five
   extensions go to BoxedWine, the only candidate; BoxedWine left out without Os-x86). Line coverage:
   81.6 % (BoxedWine.Lib 100 %).
-- **End-to-end run in Kazo 3.6.1** (Release dev host with the Os-x86 Feature of `j0/base`, Chrome,
+- **End-to-end run in Kazo 3.6.1** (Release dev host with the Os-x86 Feature of `j0/base`, still on
+  Kazo 3.5.2 before Kazo-ca/Os-x86#21, Chrome,
   new guest session, Kazo in French), **required dependency**, Wine pack 0.1.0 rebuilt from the
   `j0/base` of Os-x86 with the agent of protocol 3:
   - BoxedWine launches from the menu (Kazo 3.5.2 refused it: "Required dependency 'ca.kazo.x86' is
@@ -133,12 +134,11 @@ with milestone 1, when `Ix86` has "run in the prefix".
   "cannot execute binary file" with the execute bit). BoxedWine already declares the `execute`
   action; the demonstration "`./setup.exe` in the terminal reaches BoxedWine" waits for that version
   of Kazo. Meanwhile: `xdg-open ./setup.exe` in the Terminal, or a double-click.
-- **Os-x86 still pins Kazo 3.5.2** (submodule `external/Os-x86`, question 326): CI accepts an older
-  minor version and reports it as a warning; in the run, the Feature built on 3.5.2 ran in Kazo 3.6.1.
 - **Wine pack of the run**: rebuilt from the `slim` step (agent, init and `prefix-admin` up to date), on
-  the Docker images and kernel of an earlier build. The linux-base recipe of Os-x86 no longer builds
-  from scratch: it pins `linux-virt 6.18.64-r0` and `busybox 1.37.0-r31`, which Alpine no longer serves
-  (6.18.66, r32; question 328).
+  the Docker images and kernel (`linux-virt 6.18.64-r0`) of an earlier build, because the linux-base
+  recipe no longer built (Alpine packages removed). Os-x86 has fixed it since (Kazo-ca/Os-x86#21:
+  `linux-virt 6.18.66-r0`, `busybox 1.37.0-r32`); the run is not redone with a pack built from scratch
+  on these versions.
 - **`boxedwine setup.exe`** (163 A): the Terminal waits for the window to close, but the console is in
   the window, not in the Terminal (question 325); the code returned to the shell is the window's (0, 1
   or 130), not the program's (limit of ADR 0251 §2, 110).

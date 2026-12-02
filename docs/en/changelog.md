@@ -6,8 +6,8 @@
 
 - Kazo OS 3.6.1 (Kazo-ca/Os#642, question 321 A): the permission `x86.programs.launch` is declared by
   `BoxedWineApp` and the workaround `build/FeaturePermissions.targets` is removed; BoxedWine, with a
-  required dependency on `ca.kazo.x86`, launches in Kazo. The Os-x86 submodule may pin an older minor
-  version of Kazo (question 326).
+  required dependency on `ca.kazo.x86`, launches in Kazo. The Os-x86 submodule follows its `j0/base`,
+  pinned on the same version of Kazo (Kazo-ca/Os-x86#21, question 326 A).
 - Minimal BoxedWine (work item 13 of milestone 0): Kazo app `ca.kazo.boxedwine` 0.1.0 on Kazo 3.5.2,
   required dependency on the Feature `ca.kazo.x86` (ADR 0248), associations `.exe`, `.com`, `.bat`,
   `.cmd` and `.msi` (actions `open` and, except `.com`, `execute` of ADR 0251), launch through

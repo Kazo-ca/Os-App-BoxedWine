@@ -111,7 +111,7 @@ bibliothèque viendront au jalon 1, quand `Ix86` aura « exécuter dans le préf
   Kazo 3.6.1** (les cinq extensions vont à BoxedWine, seul candidat ; BoxedWine écarté sans Os-x86).
   Couverture des lignes : 81,6 % (BoxedWine.Lib 100 %).
 - **Essai de bout en bout dans Kazo 3.6.1** (hôte de développement Release avec la Feature Os-x86 de
-  `j0/base`, Chrome, session invitée neuve, Kazo en français), **dépendance obligatoire**, pack Wine
+  `j0/base` encore sur Kazo 3.5.2, avant Kazo-ca/Os-x86#21, Chrome, session invitée neuve, Kazo en français), **dépendance obligatoire**, pack Wine
   0.1.0 reconstruit depuis le `j0/base` d'Os-x86 avec l'agent du protocole 3 :
   - BoxedWine se lance depuis le menu (Kazo 3.5.2 le refusait : « Required dependency 'ca.kazo.x86'
     is missing ») ; tutoriel au premier lancement ;
@@ -136,13 +136,11 @@ bibliothèque viendront au jalon 1, quand `Ix86` aura « exécuter dans le préf
   « cannot execute binary file » avec le bit d'exécution). BoxedWine déclare déjà l'action `execute` ;
   la démonstration « `./setup.exe` au terminal arrive dans BoxedWine » attend cette version de Kazo.
   En attendant : `xdg-open ./setup.exe` au Terminal, ou le double-clic.
-- **Os-x86 épingle encore Kazo 3.5.2** (sous-module `external/Os-x86`, question 326) : la CI accepte
-  une version mineure plus ancienne et l'annonce par un avertissement ; dans l'essai, la Feature
-  construite sur 3.5.2 a tourné dans Kazo 3.6.1.
 - **Pack Wine de l'essai** : reconstruit depuis l'étape `slim` (agent, init et `prefix-admin` à jour),
-  sur les images Docker et le noyau d'une construction précédente. La recette linux-base d'Os-x86 ne
-  se reconstruit plus de zéro : elle épingle `linux-virt 6.18.64-r0` et `busybox 1.37.0-r31`, qu'Alpine
-  ne sert plus (6.18.66, r32 ; question 328).
+  sur les images Docker et le noyau (`linux-virt 6.18.64-r0`) d'une construction précédente, parce que
+  la recette linux-base ne se reconstruisait plus (paquets Alpine retirés). Os-x86 l'a corrigée depuis
+  (Kazo-ca/Os-x86#21 : `linux-virt 6.18.66-r0`, `busybox 1.37.0-r32`) ; l'essai n'est pas refait avec
+  un pack construit de zéro sur ces versions.
 - **`boxedwine setup.exe`** (163 A) : le Terminal attend la fermeture de la fenêtre, mais la console
   est dans la fenêtre, pas dans le Terminal (question 325) ; le code rendu au shell est celui de la
   fenêtre (0, 1 ou 130), pas celui du programme (limite de l'ADR 0251 §2, 110).
